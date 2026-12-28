@@ -581,6 +581,17 @@ body.scene-open{overflow:hidden}
   .maintabs{margin-bottom:8px}
   .maintabs button{padding:8px 2px;font-size:14.5px;letter-spacing:.02em;min-height:38px}
 }
+/* 標題旁的分享按鈕：與上方既有按鈕同高同規格，四個分頁共用頁首、切換不跳動 */
+.brand .share-btn{align-self:center;padding:6px 12px}
+@media (max-width:640px){
+  .brand .share-btn{padding:5px 8px}
+}
+@media (max-width:400px){
+  .topbar{gap:5px}
+  .topbar .btn{padding:5px 6px;font-size:12.5px;gap:4px}
+  .topbar .btn svg{width:14px;height:14px}
+  .brand h1{font-size:19px}
+}
 /* ---------- 第二/三頁（解盤問事・感情配對）：卡片、間距、控件大小一致 ---------- */
 #panelAsk .ask-grid,#panelMatch .match-grid{max-width:1160px;margin:0 auto}
 #panelAsk .card,#panelMatch .card{padding:16px}
@@ -687,7 +698,9 @@ body.scene-open{overflow:hidden}
 <body class="daily-mode">
 <div class="wrap">
   <header class="topbar">
-    <div class="brand"><h1>星語紫微</h1><span>每日一簽・白話解盤</span></div>
+    <div class="brand"><h1>星語紫微</h1><button class="btn share-btn" id="btnShare" type="button" aria-label="分享星語紫微網頁版網址">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+      分享</button><span>每日一簽・白話解盤</span></div>
     <button class="btn" id="btnLibrary" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       命盤庫</button>
@@ -1021,6 +1034,19 @@ function copyText(text, okMsg) {
     try { document.execCommand('copy'); done(); }
     catch (e) { toast('複製失敗，請手動選取文字複製'); }
     document.body.removeChild(ta);
+  }
+}
+/* 分享公開網頁版：固定分享獨立網址，不複製目前頁面（Muse 內部）網址 */
+var SHARE_URL = 'https://ken0617.github.io/xingyu-ziwei/';
+function shareSite() {
+  if (navigator.share) {
+    navigator.share({
+      title: '星語紫微',
+      text: '星語紫微－紫微斗數智慧論命，點開就能用',
+      url: SHARE_URL
+    }).catch(function () { copyText(SHARE_URL, '已複製分享網址'); });
+  } else {
+    copyText(SHARE_URL, '已複製分享網址');
   }
 }
 
@@ -3253,6 +3279,7 @@ function init() {
     savePersisted();
     runMatch(false);
   });
+  $('btnShare').addEventListener('click', shareSite);
   $('btnLibrary').addEventListener('click', openDrawer);
   $('drawerClose').addEventListener('click', closeDrawer);
   $('overlay').addEventListener('click', closeDrawer);
